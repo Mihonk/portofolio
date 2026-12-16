@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionList from '../../components/SectionList.astro';
+---
+<BaseLayout
+  title="Galeri karya"
+  description="Galeri karya desain dan gambar. Ketuk gambar untuk memperbesar."
+>
+  <section class="pt-8 pb-5">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Galeri karya</h1>
+    <p class="mt-2 max-w-[60ch] text-on-var">
+      Ketuk gambar untuk memperbesar. Geser ke kiri atau kanan untuk melihat karya lain.
+    </p>
+  </section>
+  <SectionList name="galeri" filter="kategori" />
+</BaseLayout>

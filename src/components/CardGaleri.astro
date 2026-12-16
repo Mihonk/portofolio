@@ -1,0 +1,34 @@
+---
+import type { GaleriItem } from '../utils/csv';
+import { resolveImgSrc } from '../utils/url';
+
+interface Props {
+  item: GaleriItem;
+}
+
+const { item } = Astro.props;
+const src = resolveImgSrc(item.url_gambar);
+const meta = [item.kategori, item.tahun].filter((v) => v && v.trim() !== '').join(', ');
+const filterVal = (item.kategori || '').trim().toLowerCase();
+---
+<button
+  type="button"
+  data-filter-value={filterVal}
+  data-full={src}
+  data-title={item.judul}
+  data-desc={item.deskripsi}
+  data-meta={meta}
+  class="tile flex flex-col p-0 text-left card overflow-hidden cursor-pointer min-w-0 active:opacity-85"
+>
+  <img
+    src={src}
+    alt={item.judul}
+    loading="lazy"
+    decoding="async"
+    class="w-full aspect-4/3 object-cover bg-sc"
+  />
+  <span class="flex flex-col px-3 pt-2.5 pb-3 min-w-0">
+    <span class="text-[0.9375rem] font-medium leading-snug truncate text-on-bg">{item.judul}</span>
+    <span class="text-xs text-on-var min-h-[1.2em] truncate">{meta}</span>
+  </span>
+</button>

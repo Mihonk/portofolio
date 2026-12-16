@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionList from '../../components/SectionList.astro';
+---
+<BaseLayout
+  title="Karya peserta didik"
+  description="Karya peserta didik hasil kegiatan belajar."
+>
+  <section class="pt-8 pb-5">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Karya peserta didik</h1>
+    <p class="mt-2 max-w-[60ch] text-on-var">
+      Hasil belajar dan proyek peserta didik. Karya ditampilkan dengan izin, dan nama hanya berupa inisial.
+    </p>
+  </section>
+  <SectionList name="siswa" filter="kelas" />
+</BaseLayout>

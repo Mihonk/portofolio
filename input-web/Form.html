@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Portofolio</title>
+<style>
+:root{--bg:#f7f5ff;--kartu:#fff;--teks:#1a1530;--redup:#5b567a;--garis:#d4cdee;--utama:#5b3fd6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#07041a;--kartu:#120c30;--teks:#ece9ff;--redup:#b9b3dc;--garis:#2f2760;--utama:#a5a8ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--teks);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px 96px}
+h1{margin:0 0 16px;font-size:1.6rem}
+h2{font-size:1.1rem;margin:32px 0 8px}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--garis);background:var(--kartu);color:var(--teks);padding:0 16px;transition:transform .15s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.6;cursor:wait}
+nav button[aria-pressed=true],.utama{background:linear-gradient(90deg,#4f46e5,#9333ea);border-color:transparent;color:#fff;font-weight:600}
+form{background:var(--kartu);border:1px solid var(--garis);border-radius:20px;padding:20px;display:grid;gap:14px;animation:muncul .3s ease}
+label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+input,textarea{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--garis);background:var(--bg);color:var(--teks)}
+small{color:var(--redup);font-weight:400}
+.cek{display:flex;gap:10px;align-items:center}.cek input{width:20px;height:20px}
+ul{list-style:none;padding:0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:8px 8px 8px 14px}
+#pesan{position:fixed;left:16px;right:16px;bottom:16px;max-width:608px;margin:auto;padding:14px;border-radius:14px;background:var(--teks);color:var(--bg);animation:muncul .25s ease}
+[hidden]{display:none!important}
+@keyframes muncul{from{opacity:0;translate:0 12px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Input portofolio</h1>
+  <nav id="menu"></nav>
+  <form id="form"></form>
+  <section id="daftarBox">
+    <h2>Data terakhir</h2>
+    <ul id="daftar"></ul>
+  </section>
+  <h2>Perbarui situs</h2>
+  <button id="terbit" type="button">Publikasikan sekarang</button>
+</main>
+<div id="pesan" role="status" hidden></div>
+<script>
+const F = (name, label, type, hint, required) => ({ name, label, type: type || 'text', hint, required });
+const judul = F('judul', 'Judul', 'text', '', true);
+const gambar = F('url_gambar', 'Gambar', 'image', 'Pilih foto, atau tempel link');
+const JENIS = {
+  galeri: ['Galeri', [judul, F('kategori', 'Kategori', 'text', 'Logo, Poster, Ilustrasi'), F('deskripsi', 'Deskripsi', 'area'), F('tahun', 'Tahun'), gambar]],
+  proyek: ['Proyek', [judul, F('deskripsi', 'Deskripsi', 'area'), F('teknologi', 'Teknologi', 'text', 'Pisahkan dengan koma'), F('url_demo', 'Link demo', 'url'), F('url_repo', 'Link kode', 'url'), gambar]],
+  siswa: ['Karya siswa', [judul, F('nama_inisial', 'Inisial siswa', 'text', 'Contoh: A.R. (jangan nama lengkap)'), F('kelas', 'Kelas'), F('proyek', 'Nama tugas'), gambar]],
+  video: ['Video', [judul, F('deskripsi', 'Deskripsi', 'area'), F('url_youtube', 'Link YouTube', 'url', '', true)]],
+  artikel: ['Artikel', [judul, F('tanggal', 'Tanggal', 'date'), F('kategori', 'Kategori', 'text', 'Pisahkan dengan koma'), F('ringkasan', 'Ringkasan', 'area'), F('gambar', 'Gambar', 'image', 'Pilih foto, atau tempel link'), F('isi', 'Isi artikel', 'long', 'Bisa pakai Markdown: ## Subjudul, - poin', true)]],
+  profil: ['Profil', [F('nama', 'Nama'), F('peran', 'Peran'), F('bio', 'Bio', 'area'), F('foto', 'Foto', 'image'), F('keahlian', 'Keahlian', 'text', 'Pisahkan dengan koma'), F('email', 'Email', 'email'), F('whatsapp', 'WhatsApp', 'text', 'Awali 62'), F('instagram', 'Instagram', 'text', 'Tanpa @'), F('youtube', 'Kanal YouTube', 'url'), F('github', 'Username GitHub'), F('cv', 'Link CV', 'url'), F('judul_situs', 'Judul situs'), F('tagline', 'Tagline'), F('deskripsi', 'Deskripsi situs', 'area')]],
+};
+const $ = (s) => document.querySelector(s);
+const el = (tag, props) => Object.assign(document.createElement(tag), props);
+let aktif = 'galeri';
+let timer;
+
+// Di luar Apps Script (misalnya saat pratinjau), data hanya disimulasikan.
+function server(fn, ...args) {
+  if (!(window.google && google.script)) {
+    const contoh = { daftarData: [{ baris: 2, judul: 'Contoh (mode pratinjau)', tampil: true }], bacaProfil: {}, unggahGambar: 'https://example.com/gambar.jpg' };
+    return Promise.resolve(fn in contoh ? contoh[fn] : 'Mode pratinjau: data tidak disimpan.');
+  }
+  return new Promise((ok, gagal) => google.script.run.withSuccessHandler(ok).withFailureHandler(gagal)[fn](...args));
+}
+function beritahu(teks) {
+  const box = $('#pesan');
+  box.textContent = teks; box.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { box.hidden = true; }, 6000);
+}
+const salah = (e) => beritahu('Gagal: ' + e.message);
+
+// Perkecil gambar ke maksimal 1600 px sebelum diunggah.
+async function kecilkan(file) {
+  const img = await createImageBitmap(file);
+  const skala = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const kanvas = el('canvas', { width: Math.round(img.width * skala), height: Math.round(img.height * skala) });
+  const ctx = kanvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, kanvas.width, kanvas.height);
+  ctx.drawImage(img, 0, 0, kanvas.width, kanvas.height);
+  return kanvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+}
+
+function buatKolom(f) {
+  const label = el('label', { textContent: f.label + (f.required ? ' (wajib)' : '') });
+  const area = f.type === 'area' || f.type === 'long';
+  const input = el(area ? 'textarea' : 'input', { name: f.name, required: !!f.required });
+  if (area) input.rows = f.type === 'long' ? 10 : 3;
+  else input.type = f.type === 'image' ? 'text' : f.type;
+  label.append(input);
+  if (f.hint) label.append(el('small', { textContent: f.hint }));
+  if (f.type === 'image') {
+    const pilih = el('input', { type: 'file', accept: 'image/*' });
+    pilih.setAttribute('aria-label', 'Unggah ' + f.label);
+    pilih.onchange = async () => {
+      if (!pilih.files[0]) return;
+      const tombol = $('#simpan'); tombol.disabled = true;
+      beritahu('Mengunggah gambar…');
+      try {
+        input.value = await server('unggahGambar', Date.now() + '.jpg', await kecilkan(pilih.files[0]));
+        beritahu('Gambar terunggah.');
+      } catch (e) { salah(e); }
+      tombol.disabled = false;
+    };
+    label.append(pilih);
+  }
+  return label;
+}
+
+async function muatDaftar() {
+  $('#daftarBox').hidden = aktif === 'profil';
+  if (aktif === 'profil') return;
+  const tab = aktif;
+  const ul = $('#daftar');
+  ul.replaceChildren(el('li', { textContent: 'Memuat…' }));
+  try {
+    const data = await server('daftarData', tab);
+    if (tab !== aktif) return;
+    ul.replaceChildren(...data.map((d) => {
+      const li = el('li', { textContent: d.judul });
+      const b = el('button', { type: 'button', textContent: d.tampil ? 'Sembunyikan' : 'Tampilkan' });
+      b.onclick = async () => {
+        b.disabled = true;
+        try { beritahu(await server('ubahTampil', tab, d.baris, d.judul, !d.tampil)); muatDaftar(); }
+        catch (e) { salah(e); b.disabled = false; }
+      };
+      li.append(b);
+      return li;
+    }));
+    if (!data.length) ul.append(el('li', { textContent: 'Belum ada data. Isi formulir di atas.' }));
+  } catch (e) { if (tab === aktif) { ul.replaceChildren(); salah(e); } }
+}
+
+async function buka(tab) {
+  aktif = tab;
+  document.querySelectorAll('#menu button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+  // Formulir baru tiap ganti menu, agar jawaban server yang terlambat tidak salah tempat.
+  const form = el('form', { id: 'form' });
+  form.append(...JENIS[tab][1].map(buatKolom));
+  if (tab !== 'profil') {
+    const cek = el('label', { className: 'cek' });
+    cek.append(el('input', { type: 'checkbox', name: 'tampil', checked: true }), 'Tampilkan di situs');
+    form.append(cek);
+  }
+  const simpan = el('button', { id: 'simpan', className: 'utama', textContent: 'Simpan' });
+  form.append(simpan);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (tab !== 'profil') data.tampil = form.elements.tampil.checked ? 'ya' : 'tidak';
+    simpan.disabled = true;
+    try {
+      beritahu(tab === 'profil' ? await server('simpanProfil', data) : await server('tambahData', tab, data));
+      if (tab !== 'profil') { form.reset(); muatDaftar(); }
+    } catch (e) { salah(e); }
+    simpan.disabled = false;
+  };
+  $('#form').replaceWith(form);
+  muatDaftar();
+  if (tab === 'profil') {
+    simpan.disabled = true; // cegah profil tertimpa kosong sebelum data lama termuat
+    try {
+      const lama = await server('bacaProfil');
+      JENIS.profil[1].forEach((f) => { form.elements[f.name].value = lama[f.name] || ''; });
+      simpan.disabled = false;
+    } catch (e) { salah(e); }
+  }
+}
+
+Object.entries(JENIS).forEach(([tab, [nama]]) => {
+  const b = el('button', { type: 'button', textContent: nama });
+  b.dataset.tab = tab;
+  b.onclick = () => buka(tab);
+  $('#menu').append(b);
+});
+$('#terbit').onclick = async (e) => {
+  const b = e.currentTarget; b.disabled = true;
+  try { beritahu(await server('publikasikan')); } catch (err) { salah(err); }
+  b.disabled = false;
+};
+buka(aktif);
+</script>
+</body>
+</html>

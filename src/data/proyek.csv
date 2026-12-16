@@ -1,0 +1,4 @@
+judul,deskripsi,teknologi,url_demo,url_repo,url_gambar,tampil
+Contoh: Landing page UMKM,Halaman penawaran produk dengan tombol pesan lewat WhatsApp.,"HTML, CSS, JavaScript",https://example.com,https://github.com/,images/contoh/ph-1.svg,ya
+Contoh: Aplikasi data siswa,Aplikasi web satu file untuk mengelola data siswa.,"HTML, JavaScript",https://example.com,,images/contoh/ph-2.svg,ya
+Contoh: Katalog produk,Katalog yang datanya diambil dari spreadsheet.,"HTML, CSS, Google Sheets",,https://github.com/,images/contoh/ph-3.svg,ya

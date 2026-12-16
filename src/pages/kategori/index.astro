@@ -1,0 +1,69 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { slugify, withBase } from '../../utils/url';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const categoryMap = new Map<string, CollectionEntry<'blog'>[]>();
+for (const post of posts) {
+  for (const cat of post.data.categories) {
+    const trimmed = cat.trim();
+    if (!trimmed) continue;
+    const list = categoryMap.get(trimmed) || [];
+    list.push(post);
+    categoryMap.set(trimmed, list);
+  }
+}
+
+const categories = Array.from(categoryMap.entries()).sort((a, b) =>
+  a[0].localeCompare(b[0], 'id')
+);
+---
+<BaseLayout
+  title="Kategori"
+  description="Artikel blog dikelompokkan per kategori."
+>
+  <section class="pt-8 pb-5">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Kategori blog</h1>
+    <p class="mt-2 max-w-[60ch] text-on-var">Temukan tulisan berdasarkan topik.</p>
+  </section>
+
+  <div class="max-w-[760px] pb-8">
+    {categories.map(([catName, catPosts]) => (
+      <section id={slugify(catName)} class="py-5 border-b border-outline-v">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <h2 class="text-xl font-medium">{catName}</h2>
+          <span class="text-xs text-on-var">{catPosts.length} artikel</span>
+        </div>
+        <ul class="divide-y divide-outline-v/50">
+          {catPosts.map((post) => (
+            <li class="flex justify-between gap-4 py-3">
+              <a
+                href={withBase(`artikel/${post.id}/`)}
+                class="font-medium hover:text-primary transition-colors"
+              >
+                {post.data.title}
+              </a>
+              <time class="shrink-0 text-xs text-on-var">
+                {post.data.date.toLocaleDateString('id-ID', {
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                })}
+              </time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    {categories.length === 0 && (
+      <p class="py-6 text-on-var">
+        Belum ada kategori. Tambahkan kategori pada awal file artikel.
+      </p>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+import { COMMENTS } from '../site.config';
+
+interface Props {
+  heading?: string;
+}
+const { heading = 'Reaksi dan komentar' } = Astro.props;
+const ready = Boolean(COMMENTS.repo && COMMENTS.repoId && COMMENTS.categoryId);
+---
+{ready ? (
+  <section
+    id="komentar"
+    class="mt-10 pt-8 border-t border-outline-v"
+    data-giscus
+    data-repo={COMMENTS.repo}
+    data-repo-id={COMMENTS.repoId}
+    data-category={COMMENTS.category}
+    data-category-id={COMMENTS.categoryId}
+    data-reactions={COMMENTS.reactions ? '1' : '0'}
+    data-lang={COMMENTS.lang}
+  >
+    <h2 class="text-2xl font-medium">{heading}</h2>
+    <p class="mt-1 text-sm text-on-var">
+      Beri reaksi emoji atau tulis komentar. Komentar memerlukan akun GitHub (gratis).
+    </p>
+    <div class="giscus-slot mt-4 min-h-40"></div>
+    <noscript><p class="text-sm text-on-var">Aktifkan JavaScript untuk melihat komentar.</p></noscript>
+  </section>
+) : (
+  import.meta.env.DEV && (
+    <p class="mt-10 p-4 border border-dashed border-outline rounded-2xl text-sm text-on-var">
+      Bagian reaksi dan komentar belum aktif. Isi <code>COMMENTS</code> di <code>src/site.config.ts</code> (lihat README).
+    </p>
+  )
+)}
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-giscus]');
+  const slot = host?.querySelector<HTMLElement>('.giscus-slot');
+
+  if (host && slot) {
+    const load = () => {
+      const d = host.dataset;
+      const s = document.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-repo', d.repo || '');
+      s.setAttribute('data-repo-id', d.repoId || '');
+      s.setAttribute('data-category', d.category || '');
+      s.setAttribute('data-category-id', d.categoryId || '');
+      s.setAttribute('data-mapping', 'pathname');
+      s.setAttribute('data-strict', '0');
+      s.setAttribute('data-reactions-enabled', d.reactions || '1');
+      s.setAttribute('data-emit-metadata', '0');
+      s.setAttribute('data-input-position', 'top');
+      s.setAttribute('data-theme', document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+      s.setAttribute('data-lang', d.lang || 'id');
+      s.setAttribute('data-loading', 'lazy');
+      slot.appendChild(s);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            load();
+          }
+        },
+        { rootMargin: '300px' }
+      );
+      io.observe(host);
+    } else {
+      load();
+    }
+  }
+</script>

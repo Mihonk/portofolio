@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { resolveImgSrc, withBase } from '../utils/url';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { title, date, categories, description, image } = post.data;
+const formattedDate = date.toLocaleDateString('id-ID', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+const summary = description || '';
+const searchIndex = `${title} ${categories.join(' ')} ${summary}`.toLowerCase();
+const postUrl = withBase(`artikel/${post.id}/`);
+---
+<article
+  data-search={searchIndex}
+  class="post-card flex flex-col card overflow-hidden min-w-0"
+>
+  <a href={postUrl} tabindex="-1" aria-hidden="true" class="block bg-sc">
+    <img
+      src={resolveImgSrc(image)}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      class="w-full aspect-video object-cover"
+    />
+  </a>
+  <div class="flex flex-col gap-2 p-4 flex-1">
+    <p class="text-xs text-on-var">
+      {formattedDate}{categories.length > 0 ? `, ${categories[0]}` : ''}
+    </p>
+    <h3 class="text-lg font-medium leading-snug">
+      <a href={postUrl} class="hover:text-primary transition-colors">{title}</a>
+    </h3>
+    {summary && <p class="text-[0.9375rem] text-on-var line-clamp-3">{summary}</p>}
+  </div>
+</article>

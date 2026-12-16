@@ -1,0 +1,104 @@
+---
+import { NAV_ITEMS, SITE } from '../site.config';
+import { withBase } from '../utils/url';
+
+const currentPath = Astro.url.pathname;
+const baseUrl = withBase('/');
+
+function isActive(url: string, also?: string): boolean {
+  const fullUrl = withBase(url);
+  if (url === '/') {
+    return currentPath === baseUrl || currentPath === baseUrl.replace(/\/$/, '');
+  }
+  if (currentPath.startsWith(fullUrl)) return true;
+  if (also && currentPath.startsWith(withBase(also))) return true;
+  return false;
+}
+---
+<header class="sticky top-0 z-30 bg-bg/95 backdrop-blur-xs border-b border-outline-v">
+  <div class="w-[min(1120px,100%-16px)] mx-auto h-16 flex items-center gap-1">
+    <button
+      id="menu-btn"
+      type="button"
+      aria-label="Buka menu"
+      aria-controls="drawer"
+      aria-expanded="false"
+      class="lg:hidden w-12 h-12 grid place-items-center rounded-full text-on-var hover:bg-sc cursor-pointer transition-colors"
+    >
+      <svg class="w-6 h-6 fill-current"><use href="#i-menu" /></svg>
+    </button>
+
+    <a href={withBase('/')} class="text-xl font-semibold tracking-tight mr-auto px-2 text-on-bg">
+      {SITE.title}
+    </a>
+
+    <nav aria-label="Navigasi utama" class="hidden lg:flex gap-1 mr-2">
+      {NAV_ITEMS.map((item) => {
+        const active = isActive(item.url, item.also);
+        return (
+          <a
+            href={withBase(item.url)}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'h-10 inline-flex items-center px-4 rounded-full text-sm font-medium transition-colors',
+              active
+                ? 'bg-primary-c text-on-primary-c'
+                : 'text-on-var hover:bg-sc',
+            ]}
+          >
+            {item.title}
+          </a>
+        );
+      })}
+    </nav>
+
+    <button
+      id="theme-toggle"
+      type="button"
+      aria-label="Ganti tema"
+      class="w-12 h-12 grid place-items-center rounded-full text-on-var hover:bg-sc cursor-pointer transition-colors"
+    >
+      <svg class="w-6 h-6 fill-current dark:hidden"><use href="#i-moon" /></svg>
+      <svg class="w-6 h-6 fill-current hidden dark:block"><use href="#i-sun" /></svg>
+    </button>
+  </div>
+</header>
+
+<div id="scrim" hidden class="fixed inset-0 z-40 bg-black/45 lg:hidden"></div>
+<aside
+  id="drawer"
+  aria-label="Menu"
+  aria-hidden="true"
+  class="fixed z-50 inset-y-0 left-0 w-[min(86vw,320px)] bg-surface rounded-r-[28px] p-3 overflow-y-auto invisible -translate-x-full transition-all duration-200 lg:hidden data-[open=true]:visible data-[open=true]:translate-x-0"
+>
+  <div class="flex items-center justify-between pl-4 pb-2 h-14">
+    <span class="text-xl font-semibold">{SITE.title}</span>
+    <button
+      id="drawer-close"
+      type="button"
+      aria-label="Tutup menu"
+      class="w-12 h-12 grid place-items-center rounded-full text-on-var hover:bg-sc cursor-pointer"
+    >
+      <svg class="w-6 h-6 fill-current"><use href="#i-close" /></svg>
+    </button>
+  </div>
+  <nav aria-label="Navigasi utama" class="flex flex-col gap-1">
+    {NAV_ITEMS.map((item) => {
+      const active = isActive(item.url, item.also);
+      return (
+        <a
+          href={withBase(item.url)}
+          aria-current={active ? 'page' : undefined}
+          class:list={[
+            'flex items-center h-14 px-4 rounded-full font-medium transition-colors',
+            active
+              ? 'bg-primary-c text-on-primary-c'
+              : 'text-on-var hover:bg-sc',
+          ]}
+        >
+          {item.title}
+        </a>
+      );
+    })}
+  </nav>
+</aside>

@@ -1,0 +1,67 @@
+---
+import type { ProyekItem } from '../utils/csv';
+import { resolveImgSrc, sanitizeUrl } from '../utils/url';
+
+interface Props {
+  item: ProyekItem;
+}
+
+const { item } = Astro.props;
+const src = resolveImgSrc(item.url_gambar);
+const demo = sanitizeUrl(item.url_demo);
+const repo = sanitizeUrl(item.url_repo);
+const techs = (item.teknologi || '')
+  .split(',')
+  .map((t) => t.trim())
+  .filter(Boolean);
+---
+<article class="flex flex-col card overflow-hidden min-w-0">
+  <div class="bg-sc">
+    <img
+      src={src}
+      alt={`Tangkapan layar ${item.judul}`}
+      loading="lazy"
+      decoding="async"
+      class="w-full aspect-video object-cover"
+    />
+  </div>
+  <div class="flex flex-col gap-2 p-4 flex-1">
+    <h3 class="text-lg font-medium leading-snug text-on-bg">{item.judul}</h3>
+    <p class="text-[0.9375rem] text-on-var">{item.deskripsi}</p>
+
+    {techs.length > 0 && (
+      <ul class="flex flex-wrap gap-1.5 mt-1">
+        {techs.map((t) => (
+          <li class="inline-block px-2.5 py-0.5 rounded-lg bg-sc text-on-var text-xs font-medium">
+            {t}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {(demo || repo) && (
+      <div class="flex flex-wrap gap-2 mt-auto pt-3">
+        {demo && (
+          <a
+            href={demo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center min-h-10 px-5 rounded-full text-sm font-medium bg-primary-c text-on-primary-c hover:opacity-90 transition-opacity"
+          >
+            Buka situs
+          </a>
+        )}
+        {repo && (
+          <a
+            href={repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center min-h-10 px-5 rounded-full text-sm font-medium border border-outline text-primary hover:bg-sc transition-colors"
+          >
+            Lihat kode
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</article>

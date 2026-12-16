@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Gambar contoh 5">
+  <rect width="800" height="600" fill="#9cf1f0"/>
+  <circle cx="530" cy="320" r="150" fill="#006a6a" opacity=".85"/>
+  <rect x="320" y="340" width="260" height="170" rx="28" fill="#006a6a" opacity=".45"/>
+  <text x="400" y="560" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" fill="#006a6a">Gambar contoh 5</text>
+</svg>

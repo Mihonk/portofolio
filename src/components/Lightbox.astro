@@ -1,0 +1,45 @@
+---
+---
+<dialog
+  id="lightbox"
+  aria-label="Pratinjau gambar"
+  class="w-full h-full max-w-none max-h-none m-0 p-0 border-0 bg-[#0b0d0b] text-[#f1f3ef] backdrop:bg-black open:flex open:flex-col"
+>
+  <div class="flex items-center justify-between pt-1 pr-2 pl-5 min-h-14">
+    <span id="lb-count" class="text-sm text-[#c8ccc6]"></span>
+    <button
+      id="lb-close"
+      type="button"
+      aria-label="Tutup"
+      class="w-12 h-12 grid place-items-center rounded-full text-[#f1f3ef] hover:bg-white/12 cursor-pointer"
+    >
+      <svg class="w-6 h-6 fill-current"><use href="#i-close" /></svg>
+    </button>
+  </div>
+
+  <div id="lb-stage" class="relative flex-1 min-h-0 flex items-center justify-center px-2 touch-pan-y">
+    <button
+      id="lb-prev"
+      type="button"
+      aria-label="Gambar sebelumnya"
+      class="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-12 h-12 grid place-items-center rounded-full text-[#f1f3ef] bg-black/45 hover:bg-white/15 cursor-pointer"
+    >
+      <svg class="w-6 h-6 fill-current"><use href="#i-prev" /></svg>
+    </button>
+    <img id="lb-img" alt="" class="max-w-full max-h-full object-contain" />
+    <button
+      id="lb-next"
+      type="button"
+      aria-label="Gambar berikutnya"
+      class="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-12 h-12 grid place-items-center rounded-full text-[#f1f3ef] bg-black/45 hover:bg-white/15 cursor-pointer"
+    >
+      <svg class="w-6 h-6 fill-current"><use href="#i-next" /></svg>
+    </button>
+  </div>
+
+  <div class="px-5 pt-3 pb-5 max-h-[32vh] overflow-y-auto">
+    <h2 id="lb-title" class="text-lg font-medium"></h2>
+    <p id="lb-meta" class="mt-0.5 text-xs text-[#aab0a8]"></p>
+    <p id="lb-desc" class="mt-1.5 text-sm text-[#dfe3dc] empty:hidden"></p>
+  </div>
+</dialog>

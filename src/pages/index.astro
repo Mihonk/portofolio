@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionList from '../components/SectionList.astro';
+import CardPost from '../components/CardPost.astro';
+import { loadSheetData } from '../utils/csv';
+import { AUTHOR } from '../site.config';
+import { resolveImgSrc, sanitizeUrl, withBase } from '../utils/url';
+
+const allPosts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = allPosts.slice(0, 3);
+
+const stats = [
+  { n: loadSheetData('proyek').length, label: 'Proyek' },
+  { n: loadSheetData('galeri').length, label: 'Karya desain' },
+  { n: allPosts.length, label: 'Artikel' },
+];
+const sorotan = loadSheetData('galeri').slice(0, 3);
+const cv = sanitizeUrl(AUTHOR.cvUrl);
+const socials = [
+  { label: 'WhatsApp', href: AUTHOR.whatsapp ? `https://wa.me/${AUTHOR.whatsapp.replace(/\D/g, '')}` : '' },
+  { label: 'Instagram', href: AUTHOR.instagram ? `https://instagram.com/${AUTHOR.instagram.replace(/^@/, '')}` : '' },
+  { label: 'YouTube', href: sanitizeUrl(AUTHOR.youtube) },
+  { label: 'GitHub', href: AUTHOR.github ? `https://github.com/${AUTHOR.github}` : '' },
+].filter((item) => Boolean(item.href));
+---
+<BaseLayout>
+<div class="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1 class="hero-name">{AUTHOR.name}</h1>
+      <p class="mt-3 text-xl font-semibold text-primary">{AUTHOR.role}</p>
+      <p class="mt-4 max-w-[52ch] text-on-var">{AUTHOR.bio}</p>
+      <ul class="pills" aria-label="Keahlian">
+        {AUTHOR.skills.map((skill) => <li class="glass">{skill}</li>)}
+      </ul>
+      <div class="flex flex-wrap gap-3 mt-8">
+        <a href="#karya" class="btn btn-main">Lihat karya</a>
+        <a href="#kontak" class="btn btn-ghost">Hubungi saya</a>
+      </div>
+    </div>
+    {sorotan.length > 0 && (
+      <a href={withBase('/galeri/')} class="fan" aria-label="Buka galeri karya">
+        {sorotan.map((item) => <img src={resolveImgSrc(item.url_gambar)} alt="" />)}
+      </a>
+    )}
+  </section>
+
+  <section id="tentang" data-reveal>
+    <div class="about">
+      <div>
+        <h2>Tentang saya</h2>
+        <p class="mt-3 text-2xl font-semibold">{AUTHOR.name}</p>
+        <p class="mt-3 text-on-var">{AUTHOR.bio}</p>
+        <div class="flex flex-wrap gap-3 mt-6">
+          {cv && <a href={cv} target="_blank" rel="noopener noreferrer" class="btn btn-main">Unduh CV</a>}
+          <a href={withBase('/tentang/')} class="btn btn-ghost">Selengkapnya</a>
+        </div>
+      </div>
+      <div class="ring">
+        <img src={resolveImgSrc(AUTHOR.avatar)} alt={`Foto ${AUTHOR.name}`} width="240" height="240" />
+      </div>
+    </div>
+    <div class="stats">
+      {stats.map((item) => (
+        <div class="glass"><strong>{item.n}</strong>{item.label}</div>
+      ))}
+    </div>
+  </section>
+
+  <section id="karya" data-reveal>
+    <h2 class="mx-auto">Pameran karya</h2>
+    <div class="tabs glass" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-tab="proyek">Proyek</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="galeri">Galeri</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="stack">Keahlian</button>
+    </div>
+    <div data-panel="proyek"><SectionList name="proyek" limit={6} /></div>
+    <div data-panel="galeri" hidden><SectionList name="galeri" limit={8} /></div>
+    <div data-panel="stack" hidden>
+      <ul class="stack">
+        {AUTHOR.skills.map((skill) => <li class="glass">{skill}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section data-reveal>
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2>Karya peserta didik</h2>
+      <a href={withBase('/karya-siswa/')} class="shrink-0 text-sm font-medium text-primary hover:underline">Lihat semua</a>
+    </div>
+    <SectionList name="siswa" limit={4} />
+  </section>
+
+  <section data-reveal>
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2>Video</h2>
+      <a href={withBase('/video/')} class="shrink-0 text-sm font-medium text-primary hover:underline">Lihat semua</a>
+    </div>
+    <SectionList name="video" limit={3} />
+  </section>
+
+  {posts.length > 0 && (
+  <section data-reveal>
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2>Tulisan terbaru</h2>
+      <a href={withBase('/blog/')} class="shrink-0 text-sm font-medium text-primary hover:underline">Lihat semua</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+      {posts.map((post) => <CardPost post={post} />)}
+    </div>
+  </section>
+  )}
+
+  <section id="kontak" data-reveal>
+    <h2>Kontak</h2>
+    <div class="contact">
+      {AUTHOR.email && (
+        <form id="form-kontak" class="glass" data-email={AUTHOR.email}>
+          <input name="nama" placeholder="Nama" aria-label="Nama" required />
+          <textarea name="pesan" rows="4" placeholder="Pesan" aria-label="Pesan" required></textarea>
+          <button type="submit" class="btn btn-main">Kirim lewat email</button>
+        </form>
+      )}
+      <div class="glass">
+        <h3 class="text-lg font-semibold mb-4">Terhubung dengan saya</h3>
+        <div class="links">
+          {socials.map((item) => (
+            <a href={item.href} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{item.label}</a>
+          ))}
+          <a href={withBase('/tentang/')} class="btn btn-ghost">Buku tamu</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-tab]'));
+  const panels = Array.from(document.querySelectorAll<HTMLElement>('[data-panel]'));
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+      panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== tab.dataset.tab; });
+    });
+  });
+
+  const form = document.querySelector<HTMLFormElement>('#form-kontak');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const subject = encodeURIComponent(`Pesan dari ${data.get('nama')}`);
+    const body = encodeURIComponent(String(data.get('pesan')));
+    window.location.href = `mailto:${form.dataset.email}?subject=${subject}&body=${body}`;
+  });
+</script>
+</BaseLayout>

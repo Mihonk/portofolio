@@ -1,0 +1,78 @@
+---
+import { loadSheetData, type SheetName, type GaleriItem, type ProyekItem, type SiswaItem, type VideoItem } from '../utils/csv';
+import CardGaleri from './CardGaleri.astro';
+import CardProyek from './CardProyek.astro';
+import CardSiswa from './CardSiswa.astro';
+import CardVideo from './CardVideo.astro';
+
+interface Props {
+  name: SheetName;
+  limit?: number;
+  filter?: 'kategori' | 'kelas';
+}
+
+const { name, limit, filter } = Astro.props;
+const allVisible = loadSheetData(name);
+const items = typeof limit === 'number' ? allVisible.slice(0, limit) : allVisible;
+
+let filterValues: string[] = [];
+if (filter) {
+  const unique = new Set<string>();
+  for (const row of allVisible) {
+    const val = (row as unknown as Record<string, string>)[filter]?.trim();
+    if (val) unique.add(val);
+  }
+  filterValues = Array.from(unique).sort((a, b) => a.localeCompare(b, 'id'));
+}
+
+const isTileGrid = name === 'galeri' || name === 'siswa';
+---
+<div
+  class="sheet-block"
+  data-sheet={name}
+  data-limit={limit ?? undefined}
+  data-filter={filter ?? undefined}
+>
+  {filter && filterValues.length > 1 && (
+    <div class="chips flex gap-2 mb-4 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Filter">
+      <button
+        type="button"
+        aria-pressed="true"
+        data-chip=""
+        class="chip active flex-none min-h-9 px-4 rounded-lg border border-outline-v text-sm font-medium text-on-var hover:bg-sc cursor-pointer transition-colors data-[active=true]:bg-primary-c data-[active=true]:border-transparent data-[active=true]:text-on-primary-c"
+        data-active="true"
+      >
+        Semua
+      </button>
+      {filterValues.map((val) => (
+        <button
+          type="button"
+          aria-pressed="false"
+          data-chip={val.toLowerCase()}
+          data-active="false"
+          class="chip flex-none min-h-9 px-4 rounded-lg border border-outline-v text-sm font-medium text-on-var hover:bg-sc cursor-pointer transition-colors data-[active=true]:bg-primary-c data-[active=true]:border-transparent data-[active=true]:text-on-primary-c"
+        >
+          {val}
+        </button>
+      ))}
+    </div>
+  )}
+
+  <div
+    class:list={[
+      'grid mb-2',
+      isTileGrid
+        ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4'
+        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5',
+    ]}
+  >
+    {name === 'galeri' && (items as GaleriItem[]).map((item) => <CardGaleri item={item} />)}
+    {name === 'proyek' && (items as ProyekItem[]).map((item) => <CardProyek item={item} />)}
+    {name === 'siswa' && (items as SiswaItem[]).map((item) => <CardSiswa item={item} />)}
+    {name === 'video' && (items as VideoItem[]).map((item) => <CardVideo item={item} />)}
+  </div>
+
+  <p class="empty py-6 text-on-var" hidden={items.length > 0}>
+    Belum ada data yang ditampilkan. Isi spreadsheet dan pastikan kolom tampil berisi "ya".
+  </p>
+</div>

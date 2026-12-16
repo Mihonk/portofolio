@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SectionList from '../../components/SectionList.astro';
+---
+<BaseLayout
+  title="Video"
+  description="Video karya dan dokumentasi kegiatan."
+>
+  <section class="pt-8 pb-5">
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight">Video</h1>
+    <p class="mt-2 max-w-[60ch] text-on-var">Ketuk gambar untuk memutar video.</p>
+  </section>
+  <SectionList name="video" />
+</BaseLayout>

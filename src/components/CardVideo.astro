@@ -1,0 +1,45 @@
+---
+import type { VideoItem } from '../utils/csv';
+import { extractYoutubeId } from '../utils/url';
+
+interface Props {
+  item: VideoItem;
+}
+
+const { item } = Astro.props;
+const vid = extractYoutubeId(item.url_youtube);
+---
+<article class="flex flex-col card overflow-hidden min-w-0">
+  <div class="relative aspect-video bg-black">
+    {vid ? (
+      <button
+        type="button"
+        data-video-id={vid}
+        aria-label={`Putar video ${item.judul}`}
+        class="video-thumb absolute inset-0 w-full p-0 border-0 bg-black cursor-pointer group"
+      >
+        <img
+          src={`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover"
+        />
+        <span
+          aria-hidden="true"
+          class="absolute inset-0 m-auto w-16 h-16 rounded-full grid place-items-center bg-black/65 text-white group-hover:scale-105 transition-transform"
+        >
+          <svg class="w-9 h-9 fill-current"><use href="#i-play" /></svg>
+        </span>
+      </button>
+    ) : (
+      <div class="w-full h-full grid place-items-center text-xs text-white/70">
+        URL video tidak valid
+      </div>
+    )}
+  </div>
+  <div class="flex flex-col gap-2 p-4 flex-1">
+    <h3 class="text-lg font-medium leading-snug text-on-bg">{item.judul}</h3>
+    <p class="text-[0.9375rem] text-on-var">{item.deskripsi}</p>
+  </div>
+</article>
